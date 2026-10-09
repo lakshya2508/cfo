@@ -1,0 +1,33 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# JavaScript / Next.js
+node_modules/
+.next/
+out/
+coverage/
+
+# Editors and OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Local data and logs
+data/
+*.log
+
+# Local export and large downloaded market data are not part of the source repo.
+CFO-download/
+CFO-download.zip
