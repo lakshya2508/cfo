@@ -1,8 +1,41 @@
-# ai.finance
+# ai.finance | Indian market analytics
 
-**ai.finance** is planned as a data-first financial intelligence platform for Indian markets, with an initial focus on NSE and BSE. It will retrieve sourced market and research data, calculate analytics deterministically, validate freshness, and use an AI model only to explain the resulting evidence.
+A Next.js dashboard and FastAPI service for exploring price and volume data. The API calculates indicators from **synthetic market data**. Live exchange integration is pending.
 
-> The model is not a source of financial truth. The application must not invent current prices, indicators, news, filings, or market status.
+[Indicator code](apps/api/app/analytics/indicators.py) · [API composition](apps/api/app/analytics/service.py) · [Regression tests](apps/api/tests/test_volume_baselines.py) · [Test runs](https://github.com/lakshya2508/cfo/actions/workflows/portfolio-checks.yml)
+
+## Why does the same spike show up as 3.00× and 2.73×?
+
+Imagine 20 sessions at 100 shares each, followed by one session at 300. Including the spike in its own baseline changes the result.
+
+| Function | Window used for the mean | Calculation |
+| --- | --- | --- |
+| `relative_volume` | 20 preceding observations | 300 / 100 = **3.00×** |
+| `volume_analysis` | 19 preceding observations and the current one | 300 / 110 = **2.73×** |
+
+The first measure answers “How unusual is today compared with earlier sessions?” The second compares today with a moving average that already includes it. An unavailable or zero baseline returns `None`.
+
+### Reproduce the example
+
+From the repository root, use Python 3.12 or later. These six tests use only the standard library and the project’s indicator module.
+
+```bash
+cd apps/api
+python -m unittest discover -s tests -p test_volume_baselines.py -v
+```
+
+The suite covers both windows, a moving baseline, zero volume, invalid observations and invalid periods. It runs independently of the database, web app and provider integrations.
+
+## Data flow
+
+```mermaid
+flowchart TD
+  A[Synthetic candles] --> B[FastAPI market service]
+  B --> C[Indicator calculations]
+  C --> D[Analytics response]
+  D --> E[Next.js dashboard]
+  D --> F[Evidence for explanations]
+```
 
 ## Implementation status
 
